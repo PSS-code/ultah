@@ -316,14 +316,93 @@
         aspect-ratio: 3/4;
         object-fit: cover;
       }
+      .tunggu { visibility: hidden; }
+      #pembuka h1 { animation: none; }
+      .kata { display: inline-block; }
+      .kata:not(.tunggu) { animation: kata 0.7s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+      @keyframes kata {
+        from { opacity: 0; translate: 0 40px; scale: 0.3; rotate: -12deg; }
+      }
+      #hitung {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: min(55vw, 14rem);
+        font-weight: 600;
+        color: var(--krim);
+        text-shadow: 0 0 40px #c58bff;
+        pointer-events: none;
+      }
+      #hitung span { animation: angka 0.9s ease-out both; }
+      @keyframes angka {
+        0% { opacity: 0; scale: 1.8; }
+        30% { opacity: 1; scale: 1; }
+        100% { opacity: 0; scale: 0.6; }
+      }
+      #pembuka .kata {
+        background: linear-gradient(100deg, #f1d9a0 20%, #fff 40%, #ff9ecb 55%, #d8b4ff 70%, #f1d9a0 90%);
+        background-size: 250% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        padding: 0 0.04em 0.1em;
+        filter: drop-shadow(0 0 12px #c58bff99);
+      }
+      #pembuka .kata:not(.tunggu) {
+        animation: kata 0.7s cubic-bezier(0.2, 1.8, 0.4, 1) both, kilau 3.5s linear infinite;
+      }
+      #pembuka .kata:last-child { display: block; font-size: 1.25em; }
+      @keyframes kilau { to { background-position: -250% 0; } }
+      #pembuka .kado {
+        position: relative; width: 130px; height: 132px; cursor: pointer;
+        animation: lompat 1.8s ease-in-out infinite;
+        filter: drop-shadow(0 0 22px #e6c778aa);
+      }
+      .kotak, .tutup {
+        position: absolute;
+        background: linear-gradient(90deg, transparent 42%, #f6dfa3 42% 58%, transparent 58%),
+          linear-gradient(135deg, #c58bff, #6a2f9e);
+      }
+      .kotak { left: 12px; right: 12px; bottom: 0; height: 82px; border-radius: 4px 4px 14px 14px; }
+      .tutup {
+        left: 0; right: 0; top: 24px; height: 30px; border-radius: 8px; z-index: 1;
+        box-shadow: 0 5px 8px #0005;
+        animation: buka 1.8s ease-in-out infinite;
+      }
+      .tutup::before, .tutup::after {
+        content: ""; position: absolute; bottom: 100%; width: 34px; height: 24px;
+        border: 8px solid #f6dfa3; border-radius: 50% 50% 0 50%;
+      }
+      .tutup::before { right: 50%; rotate: 15deg; }
+      .tutup::after { left: 50%; rotate: -15deg; scale: -1 1; }
+      @keyframes lompat { 40% { translate: 0 -14px; } 55% { rotate: -5deg; } 70% { rotate: 5deg; } }
+      @keyframes buka { 45% { translate: 0 -9px; rotate: -4deg; } }
+      #hitung::before {
+        content: ""; position: absolute; width: min(72vw, 19rem); aspect-ratio: 1; border-radius: 50%;
+        background: conic-gradient(transparent, #c58bff, #ff9ecb, #f1d9a0);
+        -webkit-mask: radial-gradient(closest-side, transparent 88%, #000 90%);
+        mask: radial-gradient(closest-side, transparent 88%, #000 90%);
+        animation: putar 0.9s linear infinite;
+      }
+      #hitung > span { grid-area: 1 / 1; }
+      #hitung::before { grid-area: 1 / 1; }
+      @keyframes putar { to { rotate: 360deg; } }
+      .bintang {
+        position: fixed; width: 4px; height: 4px; border-radius: 50%; background: #fff;
+        box-shadow: 0 0 8px 2px #d8b4ff; pointer-events: none; z-index: -1;
+        animation: kedip 2s ease-in-out infinite alternate;
+      }
+      @keyframes kedip { from { opacity: 0.1; scale: 0.5; } }
     </style>
   </head>
   <body>
-    <section>
-      <h1>Selamat ulang tahun, <span id="nama">zheyenggg</span>!</h1>
-      <div class="kado" aria-hidden="true">🎁</div>
-      <p>Ada kejutan kecil untukmu.</p>
-      <button class="aksi lanjut">Buka kejutan</button>
+    <section id="pembuka">
+      <div id="hitung" aria-live="assertive"></div>
+      <h1><span class="kata tunggu">Selamat</span> <span class="kata tunggu">ulang</span> <span class="kata tunggu">tahun,</span> <span class="kata tunggu"><span id="nama">Zheyengggku</span>!</span></h1>
+      <div class="kado tunggu" aria-hidden="true"><div class="tutup"></div><div class="kotak"></div></div>
+      <p class="tunggu">Ada kejutan kecil untukmu.</p>
+      <button class="aksi lanjut tunggu">Buka kejutan</button>
     </section>
     <section hidden>
       <h1>Untuk hari istimewamu</h1>
@@ -931,7 +1010,70 @@ size();requestAnimationFrame(frame);
             }, 1600);
           }, 6000);
       }).observe(ulang, { attributes: true, attributeFilter: ["hidden"] });
+      // ===== HIASAN HALAMAN AWAL =====
+      const pembuka = document.getElementById("pembuka");
+      for (let k = 0; k < 36; k++) {
+        const b = document.createElement("span");
+        b.className = "bintang";
+        b.style.cssText = `left:${Math.random() * 100}vw;top:${Math.random() * 100}vh;animation-delay:${-Math.random() * 4}s`;
+        pembuka.append(b);
+      }
+      pembuka.querySelector(".kado").onclick = () =>
+        pembuka.querySelector(".lanjut").click();
+      function ledakHati() {
+        if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+        const simbol = ["💜", "✨", "💛", "🌸"];
+        for (let k = 0; k < 40; k++) {
+          const h = document.createElement("span"),
+            a = (k / 40) * 6.283,
+            r = 100 + Math.random() * 220;
+          h.textContent = simbol[k % 4];
+          h.style.cssText = "position:fixed;left:50%;top:45%;font-size:1.4rem;pointer-events:none;z-index:4";
+          document.body.append(h);
+          h.animate(
+            [
+              { transform: "translate(-50%,-50%) scale(.3)", opacity: 1 },
+              { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(1.2)`, opacity: 0 },
+            ],
+            { duration: 1500 + Math.random() * 600, easing: "cubic-bezier(.15,.7,.3,1)", fill: "forwards" },
+          ).onfinish = () => h.remove();
+        }
+      }
+      // ===== HITUNG MUNDUR, LALU UCAPAN PER KATA =====
+      const hitung = document.getElementById("hitung");
+      function mulaiHitung() {
+      let angka = 6;
+      pembuka.prepend(hitung);
+      pembuka
+        .querySelectorAll(".kata, .kado, p, .lanjut")
+        .forEach((x) => x.classList.add("tunggu"));
+      (function mundur() {
+        if (angka > 0) {
+          const n = document.createElement("span");
+          n.textContent = angka--;
+          hitung.replaceChildren(n);
+          setTimeout(mundur, 900);
+          return;
+        }
+        hitung.remove();
+        ledakHati();
+        const kata = [...document.querySelectorAll("#pembuka .kata")];
+        kata.forEach((k, i) =>
+          setTimeout(() => k.classList.remove("tunggu"), i * 600),
+        );
+        setTimeout(() => {
+          document
+            .querySelectorAll("#pembuka .tunggu")
+            .forEach((x) => x.classList.remove("tunggu"));
+        }, kata.length * 600 + 500);
+      })();
+      }
+      mulaiHitung();
+      const keAwal = document.getElementById("awalLagi").onclick;
+      document.getElementById("awalLagi").onclick = () => {
+        keAwal();
+        mulaiHitung();
+      };
     </script>
   </body>
 </html>
-
